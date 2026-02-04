@@ -1,0 +1,87 @@
+services:
+  namenode:
+    image: cjj2010/hadoop:3.3.6
+    container_name: namenode
+    hostname: hdfs-namenode
+    ports:
+      - "9870:9870"   # Interface web NameNode
+      - "8088:8088"   # Interface web YARN
+    command: >
+      bash -c "hdfs namenode & yarn resourcemanager"
+    environment:
+      - CLUSTER_NAME=hadoop-cluster
+    volumes:
+      - ./hdfs-site.xml:/opt/hadoop-3.3.6/etc/hadoop/hdfs-site.xml:ro
+
+
+  datanode1:
+    image: cjj2010/hadoop:3.3.6
+    container_name: datanode1
+    hostname: hdfs-datanode1
+    depends_on:
+      - namenode
+    command: >
+      bash -c "hdfs datanode & yarn nodemanager"
+    volumes:
+      - ./hdfs-site.xml:/opt/hadoop-3.3.6/etc/hadoop/hdfs-site.xml:ro
+
+
+  datanode2:
+    image: cjj2010/hadoop:3.3.6
+    container_name: datanode2
+    hostname: hdfs-datanode2
+    depends_on:
+      - namenode
+    command: >
+      bash -c "hdfs datanode & yarn nodemanager"
+    volumes:
+      - ./hdfs-site.xml:/opt/hadoop-3.3.6/etc/hadoop/hdfs-site.xml:ro
+
+
+  datanode3:
+    image: cjj2010/hadoop:3.3.6
+    container_name: datanode3
+    hostname: hdfs-datanode3
+    depends_on:
+      - namenode
+    command: >
+      bash -c "hdfs datanode & yarn nodemanager"
+    volumes:
+      - ./hdfs-site.xml:/opt/hadoop-3.3.6/etc/hadoop/hdfs-site.xml:ro
+
+
+  datanode4:
+    image: cjj2010/hadoop:3.3.6
+    container_name: datanode4
+    hostname: hdfs-datanode4
+    depends_on:
+      - namenode
+    command: >
+      bash -c "hdfs datanode & yarn nodemanager"
+    volumes:
+    - ./hdfs-site.xml:/opt/hadoop-3.3.6/etc/hadoop/hdfs-site.xml:ro
+
+
+  secondarynamenode:
+    image: cjj2010/hadoop:3.3.6
+    container_name: secondarynamenode
+    hostname: hdfs-secondarynamenode
+    depends_on:
+      - namenode
+    command: >
+      bash -c "hdfs secondarynamenode"
+    volumes:
+      - ./hdfs-site.xml:/opt/hadoop-3.3.6/etc/hadoop/hdfs-site.xml:ro
+
+
+  # Client HDFS pour interagir avec le cluster
+  hdfs-client:
+    image: cjj2010/hadoop:3.3.6
+    container_name: hdfs-client
+    hostname: hdfs-hdfs-client
+    depends_on:
+      - namenode
+    volumes:
+      - ./data:/data    # dossier local contenant purchases.txt
+      - ./core-site.xml:/opt/hadoop-3.3.6/etc/hadoop/core-site.xml:ro
+    command: tail -f /dev/null
